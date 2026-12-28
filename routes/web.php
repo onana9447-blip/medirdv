@@ -1,0 +1,25 @@
+<?php
+
+use App\Http\Controllers\{AdminController, AppointmentController, DoctorController, PatientController, ProfileController, SpecialtyController};
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome', ['doctors'=>\App\Models\Doctor::with(['user','specialty'])->where('is_active',true)->take(6)->get(), 'specialties'=>\App\Models\Specialty::where('is_active',true)->take(8)->get()]);
+})->name('home');
+Route::get('/medecins',[DoctorController::class,'index'])->name('doctors.index');
+Route::get('/medecins/{doctor}',[DoctorController::class,'show'])->name('doctors.show');
+Route::get('/medecins/{doctor}/creneaux',[AppointmentController::class,'slots'])->name('appointments.slots');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', fn() => match(auth()->user()->role) {'admin'=>redirect()->route('admin.dashboard'),'doctor'=>redirect()->route('doctor.dashboard'),default=>redirect()->route('patient.dashboard') })->name('dashboard');
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function(){Route::get('/',[AdminController::class,'index'])->name('dashboard'); Route::resource('specialites',SpecialtyController::class)->names('specialties'); Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');});
+    Route::middleware('doctor')->prefix('medecin')->name('doctor.')->group(function(){Route::get('/',[DoctorController::class,'dashboard'])->name('dashboard'); Route::patch('/profil',[DoctorController::class,'updateProfile'])->name('profile.update'); Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');});
+    Route::middleware('patient')->prefix('patient')->name('patient.')->group(function(){Route::get('/',[PatientController::class,'dashboard'])->name('dashboard'); Route::post('/medecins/{doctor}/rendez-vous',[AppointmentController::class,'store'])->name('appointments.store'); Route::patch('/rendez-vous/{appointment}/annuler',[AppointmentController::class,'cancel'])->name('appointments.cancel');});
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
