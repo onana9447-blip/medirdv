@@ -54,6 +54,22 @@ Tant qu'aucun identifiant CMI n'est renseigné : si `PAYMENT_DEMO_MODE=true` (va
 
 Les horaires hebdomadaires sont dans `doctor_availabilities` (0=dimanche, 6=samedi). Les demandes restent en attente jusqu'à validation. Le serveur recalcule les créneaux et la transaction ainsi que l'index unique protègent contre les doubles réservations.
 
+## Sécurité (mise en ligne)
+
+Le code applique déjà les protections principales : échappement Blade, requêtes Eloquent paramétrées, protection CSRF sur tous les formulaires, mots de passe hachés (bcrypt), limitation des tentatives de connexion (5 essais/minute) et des inscriptions / mots de passe oubliés, contrôle d’accès sur chaque rendez-vous, paiement et avis (un patient ne voit que ses données), vérification de signature CMI et contrôle du montant côté serveur, aucune donnée bancaire stockée, en-têtes de sécurité (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS en HTTPS) et cookies de session chiffrés + `Secure` sur l’installation de production.
+
+Checklist avant d’encaisser des paiements réels :
+
+1. **HTTPS actif** sur tout le site (SSL InfinityFree ou certificat Render), `APP_URL` en `https://`, `APP_ENV=production`, `APP_DEBUG=false`.
+2. **Supprimer `public/install.php`** une fois l’installation terminée (le fichier est déjà verrouillé par `storage/app/install.lock`, mais mieux vaut le retirer).
+3. **Compte administrateur personnel** : l’installateur InfinityFree demande votre email et un mot de passe fort (10 caractères minimum, lettres + chiffres) et remplace l’admin de démonstration. Sur une installation déjà en ligne, changez immédiatement le mot de passe via **Mon profil → Changer le mot de passe** puis l’email.
+4. **Comptes de démonstration** (`medecin1..7@`, `patient1..5@` — mot de passe `Password123!`) : changez leurs mots de passe ou supprimez-les (et leurs rendez-vous/avis) avant l’ouverture au public.
+5. **Secrets** : ne jamais committer `.env` ; la clé marchande CMI et le mot de passe d’application Gmail restent uniquement dans `.env` sur le serveur. En cas de fuite, régénérer la clé (`APP_KEY`) ou demander un nouveau `storekey` au CMI.
+6. **Sauvegardes** : sauvegarde régulière de la base MySQL (export depuis InfinityFree/phpMyAdmin) et du `.env`.
+7. **Mises à jour** : `composer update` / correctifs Laravel et du paquet CMI avant chaque période d’exploitation ; surveiller `storage/logs/laravel.log` (ne contient pas de données de carte).
+8. **Accès serveur** : mot de passe de l’hébergement fort et unique, activation de la double authentification sur InfinityFree, GitHub et le compte Gmail expéditeur.
+9. **En-têtes / cookies** : en production, laisser `SESSION_ENCRYPT=true` et `SESSION_SECURE_COOKIE=true` (déjà écrits par l’installateur) ; ne pas désactiver le SSL.
+
 ## Base MySQL avec XAMPP
 
 1. Démarrer **MySQL** dans le panneau XAMPP.

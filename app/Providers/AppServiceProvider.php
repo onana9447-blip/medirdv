@@ -6,6 +6,7 @@ use App\Services\CmiOrderValidator;
 use CMI\Laravel\Events\CustomerReturned;
 use CMI\Standard\OrderCheck;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (str_starts_with(strtolower((string) config('app.url')), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         // Filet de sécurité : si le callback serveur CMI n'a pas pu joindre le site
         // (développement local, pare-feu), un retour navigateur signé et approuvé suffit à enregistrer le paiement.
         Event::listen(CustomerReturned::class, function (CustomerReturned $event): void {

@@ -23,10 +23,10 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');
         Route::get('/email',[EmailSettingsController::class,'edit'])->name('email.edit');
         Route::post('/email',[EmailSettingsController::class,'update'])->name('email.update');
-        Route::post('/email/test',[EmailSettingsController::class,'test'])->name('email.test');
+        Route::post('/email/test',[EmailSettingsController::class,'test'])->middleware('throttle:6,1')->name('email.test');
         Route::get('/paiement',[PaymentSettingsController::class,'edit'])->name('payment.edit');
         Route::post('/paiement',[PaymentSettingsController::class,'update'])->name('payment.update');
-        Route::post('/paiement/test',[PaymentSettingsController::class,'test'])->name('payment.test');
+        Route::post('/paiement/test',[PaymentSettingsController::class,'test'])->middleware('throttle:10,1')->name('payment.test');
     });
     Route::middleware('doctor')->prefix('medecin')->name('doctor.')->group(function(){Route::get('/',[DoctorController::class,'dashboard'])->name('dashboard'); Route::get('/disponibilites',[AvailabilityController::class,'edit'])->name('availability.edit'); Route::put('/disponibilites',[AvailabilityController::class,'update'])->name('availability.update'); Route::patch('/profil',[DoctorController::class,'updateProfile'])->name('profile.update'); Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');});
     Route::middleware('patient')->prefix('patient')->name('patient.')->group(function(){
@@ -34,7 +34,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/medecins/{doctor}/rendez-vous',[AppointmentController::class,'store'])->name('appointments.store');
         Route::patch('/rendez-vous/{appointment}/annuler',[AppointmentController::class,'cancel'])->name('appointments.cancel');
         Route::get('/rendez-vous/{appointment}/paiement',[PaymentController::class,'show'])->name('appointments.payment.show');
-        Route::post('/rendez-vous/{appointment}/paiement',[PaymentController::class,'store'])->name('appointments.payment.store');
+        Route::post('/rendez-vous/{appointment}/paiement',[PaymentController::class,'store'])->middleware('throttle:15,1')->name('appointments.payment.store');
         Route::post('/medecins/{doctor}/avis',[ReviewController::class,'store'])->name('reviews.store');
     });
 });

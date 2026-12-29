@@ -19,6 +19,7 @@ $values = [
     'db_user' => $_POST['db_user'] ?? '',
     'db_pass' => $_POST['db_pass'] ?? '',
     'app_url' => $_POST['app_url'] ?? $defaultUrl,
+    'admin_email' => $_POST['admin_email'] ?? '',
 ];
 
 function h(string $v): string
@@ -44,12 +45,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
     $user = trim($values['db_user']);
     $pass = (string) $values['db_pass'];
     $appUrl = rtrim(trim($values['app_url']), '/');
+    $adminEmail = strtolower(trim($values['admin_email']));
+    $adminPassword = (string) ($_POST['admin_password'] ?? '');
+    $adminPasswordConfirm = (string) ($_POST['admin_password_confirmation'] ?? '');
 
     if ($host === '') { $errors[] = 'L’hôte MySQL est obligatoire.'; }
     if ($name === '') { $errors[] = 'Le nom de la base est obligatoire.'; }
     if ($user === '') { $errors[] = 'L’utilisateur MySQL est obligatoire.'; }
     if (!preg_match('#^https?://#i', $appUrl)) { $errors[] = 'L’URL du site doit commencer par http:// ou https://.'; }
     if (!ctype_digit($port)) { $errors[] = 'Le port MySQL est invalide.'; }
+    if ($adminEmail === '' || !filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) { $errors[] = 'L’adresse email de l’administrateur est invalide.'; }
+    if (strlen($adminPassword) < 10 || !preg_match('/[A-Za-z]/', $adminPassword) || !preg_match('/\d/', $adminPassword)) {
+        $errors[] = 'Le mot de passe administrateur doit contenir au moins 10 caractères, avec des lettres et des chiffres.';
+    }
+    if ($adminPassword !== $adminPasswordConfirm) { $errors[] = 'La confirmation du mot de passe administrateur ne correspond pas.'; }
 
     if (!$errors) {
         try {
@@ -99,7 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
             'DB_PASSWORD='.env_value($pass),
             'SESSION_DRIVER=file',
             'SESSION_LIFETIME=120',
-            'SESSION_ENCRYPT=false',
+            'SESSION_ENCRYPT=true',
+            'SESSION_SECURE_COOKIE=true',
+            'SESSION_SAME_SITE=lax',
             'SESSION_PATH=/',
             'SESSION_DOMAIN=null',
             'BROADCAST_CONNECTION=log',
@@ -133,6 +144,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
                 if ($code !== 0) {
                     throw new RuntimeException('L’insertion des données de démonstration a échoué.');
                 }
+
+                $admin = \App\Models\User::where('role', 'admin')->orderBy('id')->first();
+                if (\App\Models\User::where('email', $adminEmail)->when($admin, fn ($q) => $q->where('id', '!=', $admin->id))->exists()) {
+                    throw new RuntimeException('L’adresse email administrateur est déjà utilisée par un autre compte de démonstration. Choisissez une autre adresse.');
+                }
+                if ($admin) {
+                    $admin->update(['name' => 'Administrateur', 'email' => $adminEmail, 'password' => \Illuminate\Support\Facades\Hash::make($adminPassword)]);
+                } else {
+                    \App\Models\User::create(['name' => 'Administrateur', 'email' => $adminEmail, 'password' => \Illuminate\Support\Facades\Hash::make($adminPassword), 'role' => 'admin']);
+                }
+                $out .= "Compte administrateur : ".$adminEmail."\n";
 
                 $outputs[] = trim($out);
                 @file_put_contents($lock, date('c')."\n");
@@ -181,11 +203,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
         <p class="kicker">MediRendezVous</p>
 <?php if ($success): ?>
         <h1>Installation terminée</h1>
-        <div class="ok">La base de données a été créée et les comptes de démonstration sont prêts.</div>
-        <p><strong>Comptes de démonstration</strong> (mot de passe : <code>Password123!</code>) :<br>
-            <code>admin@medirdv.test</code>, <code>medecin1@medirdv.test</code>, <code>patient1@medirdv.test</code></p>
-        <p class="hint">Pour recevoir les emails de confirmation dans Gmail : connectez-vous en administrateur, ouvrez <strong>Paramètres email</strong> et renseignez votre adresse Gmail + un mot de passe d’application Google (16 caractères).</p>
-        <p class="hint">Pensez à supprimer le fichier <code>public/install.php</code> une fois l’installation confirmée.</p>
+        <div class="ok">La base de données a été créée et votre compte administrateur est prêt.</div>
+        <p><strong>Administrateur :</strong> <code><?= h($adminEmail) ?></code> avec le mot de passe que vous venez de choisir.</p>
+        <p class="hint"><strong>Comptes de démonstration restants</strong> (médecins et patients, mot de passe : <code>Password123!</code>) : <code>medecin1@medirdv.test</code>, <code>patient1@medirdv.test</code>… Pour un site réel, changez leurs mots de passe ou supprimez-les avant d’encaisser des paiements.</p>
+        <p class="hint">Pour recevoir les emails de confirmation dans Gmail : connectez-vous en administrateur, ouvrez <strong>Paramètres email</strong> et renseignez votre adresse Gmail + un mot de passe d’application Google (16 caractères). Pour les paiements par carte : ouvrez <strong>Paiements</strong> et saisissez vos accès marchand CMI.</p>
+        <p class="hint">Sécurité : supprimez le fichier <code>public/install.php</code> une fois l’installation confirmée, et vérifiez que le SSL (https) est actif sur le domaine.</p>
         <a class="btn-link" href="<?= h($values['app_url']) ?>">Ouvrir le site</a>
         <?php foreach ($outputs as $o): ?><pre><?= h($o) ?></pre><?php endforeach; ?>
 <?php elseif ($installed): ?>
@@ -225,6 +247,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
             <label for="app_url">URL du site</label>
             <input id="app_url" name="app_url" type="url" value="<?= h($values['app_url']) ?>" required>
             <p class="hint">Laissez l’adresse détectée automatiquement (avec https:// si le SSL est actif).</p>
+
+            <label for="admin_email">Email de l’administrateur</label>
+            <input id="admin_email" name="admin_email" type="email" value="<?= h($values['admin_email']) ?>" placeholder="vous@votresite.ma" required autocomplete="off">
+            <p class="hint">Ce compte remplace l’administrateur de démonstration : utilisez une adresse réelle et un mot de passe fort.</p>
+
+            <div class="row">
+                <div>
+                    <label for="admin_password">Mot de passe administrateur</label>
+                    <input id="admin_password" name="admin_password" type="password" minlength="10" required autocomplete="new-password">
+                </div>
+                <div>
+                    <label for="admin_password_confirmation">Confirmer</label>
+                    <input id="admin_password_confirmation" name="admin_password_confirmation" type="password" minlength="10" required autocomplete="new-password">
+                </div>
+            </div>
+            <p class="hint">10 caractères minimum, avec des lettres et des chiffres.</p>
 
             <button type="submit">Installer la base et démarrer</button>
         </form>
