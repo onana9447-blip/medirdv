@@ -8,59 +8,75 @@ use Illuminate\Support\Str;
 
 class SpecialtyController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        return view('specialties.index',['specialties'=>Specialty::withCount('doctors')->orderBy('name')->paginate(20)]);
+        return view('specialties.index', ['specialties' => Specialty::withCount('doctors')->orderBy('name')->paginate(20)]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('specialties.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $data=$request->validate(['name'=>['required','string','max:120','unique:specialties,name'],'description'=>['nullable','string']]); $data['slug']=Str::slug($data['name']); Specialty::create($data); return redirect()->route('specialties.index')->with('status','Spécialité créée.');
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120', 'unique:specialties,name'],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ]);
+        $data['slug'] = $this->uniqueSlug($data['name']);
+        $data['is_active'] = $request->boolean('is_active');
+        Specialty::create($data);
+
+        return redirect()->route('admin.specialties.index')->with('status', 'Spécialité créée.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        return redirect()->route('specialties.index');
+        return redirect()->route('admin.specialties.index');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $specialty=Specialty::findOrFail($id); return view('specialties.edit',compact('specialty'));
+        $specialty = Specialty::findOrFail($id);
+
+        return view('specialties.edit', compact('specialty'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        $specialty=Specialty::findOrFail($id); $data=$request->validate(['name'=>['required','string','max:120','unique:specialties,name,'.$id],'description'=>['nullable','string']]); $data['slug']=Str::slug($data['name']); $specialty->update($data); return redirect()->route('specialties.index')->with('status','Spécialité modifiée.');
+        $specialty = Specialty::findOrFail($id);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120', 'unique:specialties,name,'.$specialty->id],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ]);
+        $data['slug'] = $this->uniqueSlug($data['name'], $specialty->id);
+        $data['is_active'] = $request->boolean('is_active');
+        $specialty->update($data);
+
+        return redirect()->route('admin.specialties.index')->with('status', 'Spécialité modifiée.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        $specialty=Specialty::findOrFail($id); abort_if($specialty->doctors()->exists(),422,'Cette spécialité est encore utilisée par des médecins.'); $specialty->delete(); return back()->with('status','Spécialité supprimée.');
+        $specialty = Specialty::findOrFail($id);
+        if ($specialty->doctors()->exists()) {
+            return back()->withErrors(['specialty' => 'Cette spécialité est encore utilisée par des médecins et ne peut pas être supprimée.']);
+        }
+        $specialty->delete();
+
+        return back()->with('status', 'Spécialité supprimée.');
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'specialite';
+        $slug = $base;
+        $i = 2;
+        while (Specialty::where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
     }
 }

@@ -39,7 +39,8 @@ class AppointmentController extends Controller
     {
         abort_unless($request->user()->role === 'admin' || $request->user()->doctor?->id === $appointment->doctor_id, 403);
         $data = $request->validate(['status' => ['required','in:confirmed,cancelled,completed']]);
-        abort_unless($appointment->status === 'pending', 422);
+        $allowed = ['pending' => ['confirmed', 'cancelled', 'completed'], 'confirmed' => ['cancelled', 'completed']];
+        abort_unless(in_array($data['status'], $allowed[$appointment->status] ?? [], true), 422, 'Ce changement de statut n’est pas autorisé.');
         $appointment->update($data);
         $message = 'Statut du rendez-vous mis à jour.';
         if ($data['status'] === 'confirmed') {

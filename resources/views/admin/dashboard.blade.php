@@ -29,6 +29,9 @@
                 <p class="page-sub">L’activité de la plateforme en un coup d’œil : comptes, médecins et demandes récentes.</p>
             </div>
             <div class="page-actions">
+                <a class="btn btn-outline" href="{{ route('admin.doctors.index') }}">Médecins</a>
+                <a class="btn btn-outline" href="{{ route('admin.specialties.index') }}">Spécialités</a>
+                <a class="btn btn-outline" href="{{ route('admin.appointments.index') }}">Tous les rendez-vous</a>
                 <a class="btn btn-outline" href="{{ route('admin.email.edit') }}">Paramètres email</a>
             </div>
         </div>

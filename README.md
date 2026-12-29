@@ -29,6 +29,8 @@ Comptes de démonstration (mot de passe commun `Password123!`) : `admin@medirdv.
 - **Paiement** : un rendez-vous confirmé peut être réglé en ligne (carte bancaire simulée — aucune donnée bancaire n'est enregistrée) ou à la clinique depuis l'espace patient.
 - **Avis** : chaque patient ayant un rendez-vous confirmé ou terminé peut laisser une note de 1 à 5 étoiles et un commentaire par médecin.
 - **Emails** : quand un médecin ou l'administrateur confirme une demande, un email de confirmation est envoyé au patient. Par défaut (`MAIL_MAILER=log`), il est seulement écrit dans les logs. Pour un envoi réel vers Gmail : se connecter en administrateur, ouvrir **Paramètres email** (`/admin/email`), saisir une adresse Gmail et un mot de passe d'application Google (16 caractères, validation en deux étapes activée), enregistrer puis envoyer un email de test.
+- **Administration** : gestion des médecins (ajout, modification, activation/désactivation — `/admin/medecins`), des spécialités (`/admin/specialites`) et de tous les rendez-vous avec filtres par statut (`/admin/rendez-vous`).
+- **Médecin** : gestion des disponibilités hebdomadaires (jours, horaires, durée des créneaux) depuis `/medecin/disponibilites`.
 
 Les horaires hebdomadaires sont dans `doctor_availabilities` (0=dimanche, 6=samedi). Les demandes restent en attente jusqu'à validation. Le serveur recalcule les créneaux et la transaction ainsi que l'index unique protègent contre les doubles réservations.
 
