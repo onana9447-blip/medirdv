@@ -57,7 +57,17 @@
                                     <td class="cell-actions" data-label="Actions">
                                         <span class="cell-action-group">
                                             <a class="btn btn-outline btn-sm" href="{{ route('admin.doctors.edit', $doctor) }}">Modifier</a>
-                                            <form class="cell-inline-form" method="POST" action="{{ route('admin.doctors.toggle', $doctor) }}" onsubmit="return confirm('{{ $doctor->is_active ? 'Désactiver ce médecin ? Sa fiche ne sera plus visible par les patients.' : 'Réactiver ce médecin ? Sa fiche redeviendra visible.' }}');">
+                                            <form class="cell-inline-form" method="POST" action="{{ route('admin.doctors.toggle', $doctor) }}"
+                                                  @if($doctor->is_active)
+                                                      data-confirm-title="Désactiver ce médecin ?"
+                                                      data-confirm="La fiche de {{ $doctor->user->name }} ne sera plus visible dans l’annuaire et les patients ne pourront plus envoyer de nouvelles demandes. Les rendez-vous déjà enregistrés sont conservés."
+                                                      data-confirm-ok="Désactiver le médecin"
+                                                      data-confirm-variant="danger"
+                                                  @else
+                                                      data-confirm-title="Réactiver ce médecin ?"
+                                                      data-confirm="La fiche de {{ $doctor->user->name }} redeviendra visible dans l’annuaire public et les patients pourront à nouveau réserver un créneau."
+                                                      data-confirm-ok="Réactiver le médecin"
+                                                  @endif>
                                                 @csrf
                                                 @method('PATCH')
                                                 <button class="btn btn-sm {{ $doctor->is_active ? 'btn-outline-danger' : 'btn-soft' }}" type="submit">{{ $doctor->is_active ? 'Désactiver' : 'Activer' }}</button>

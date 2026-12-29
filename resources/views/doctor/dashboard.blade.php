@@ -140,7 +140,11 @@
                                         Accepter
                                     </button>
                                 </form>
-                                <form method="POST" action="{{ route('doctor.appointments.status', $a) }}" onsubmit="return confirm('Refuser cette demande de rendez-vous ?');">
+                                <form method="POST" action="{{ route('doctor.appointments.status', $a) }}"
+                                      data-confirm-title="Refuser la demande de rendez-vous ?"
+                                      data-confirm="La demande de {{ $a->patient->name }} pour le {{ $a->starts_at->format('d/m/Y à H:i') }} sera annulée et le créneau redeviendra disponible. Le patient recevra un email pour l’en informer."
+                                      data-confirm-ok="Refuser la demande"
+                                      data-confirm-variant="danger">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="cancelled">

@@ -14,7 +14,7 @@
             <form class="ann-search" action="{{ route('doctors.index') }}" method="GET" aria-label="Filtrer les médecins" role="search">
                 <div class="ann-field ann-field-name">
                     <label for="q">Nom du médecin</label>
-                    <input id="q" type="search" name="q" value="{{ request('q') }}" placeholder="Ex. : Dr Démo 2" autocomplete="off">
+                    <input id="q" type="search" name="q" value="{{ request('q') }}" placeholder="Ex. : Dr Benjelloun ou Cardiologie" autocomplete="off">
                 </div>
                 <div class="ann-field ann-field-specialty">
                     <label for="specialty">Spécialité</label>

@@ -108,7 +108,11 @@
                                                         <input type="hidden" name="status" value="confirmed">
                                                         <button class="btn btn-primary btn-sm" type="submit">Confirmer</button>
                                                     </form>
-                                                    <form class="cell-inline-form" method="POST" action="{{ route('admin.appointments.status', $a) }}" onsubmit="return confirm('Refuser cette demande de rendez-vous ?');">
+                                                    <form class="cell-inline-form" method="POST" action="{{ route('admin.appointments.status', $a) }}"
+                                                          data-confirm-title="Refuser la demande de rendez-vous ?"
+                                                          data-confirm="La demande de {{ $a->patient->name }} pour le {{ $a->starts_at->format('d/m/Y à H:i') }} avec {{ $a->doctor->user->name }} sera annulée et le créneau redeviendra disponible. Un email sera envoyé au patient pour l’en informer."
+                                                          data-confirm-ok="Refuser la demande"
+                                                          data-confirm-variant="danger">
                                                         @csrf
                                                         @method('PATCH')
                                                         <input type="hidden" name="status" value="cancelled">
@@ -121,7 +125,11 @@
                                                         <input type="hidden" name="status" value="completed">
                                                         <button class="btn btn-soft btn-sm" type="submit">Terminé</button>
                                                     </form>
-                                                    <form class="cell-inline-form" method="POST" action="{{ route('admin.appointments.status', $a) }}" onsubmit="return confirm('Annuler ce rendez-vous confirmé ?');">
+                                                    <form class="cell-inline-form" method="POST" action="{{ route('admin.appointments.status', $a) }}"
+                                                          data-confirm-title="Annuler ce rendez-vous confirmé ?"
+                                                          data-confirm="Le rendez-vous de {{ $a->patient->name }} prévu le {{ $a->starts_at->format('d/m/Y à H:i') }} avec {{ $a->doctor->user->name }} sera annulé. Un email sera envoyé au patient et le créneau redeviendra disponible."
+                                                          data-confirm-ok="Annuler le rendez-vous"
+                                                          data-confirm-variant="danger">
                                                         @csrf
                                                         @method('PATCH')
                                                         <input type="hidden" name="status" value="cancelled">

@@ -66,7 +66,11 @@
                                         <span class="cell-action-group">
                                             <a class="btn btn-outline btn-sm" href="{{ route('admin.specialties.edit', $specialty) }}">Modifier</a>
                                             @if($specialty->doctors_count === 0)
-                                                <form class="cell-inline-form" method="POST" action="{{ route('admin.specialties.destroy', $specialty) }}" onsubmit="return confirm('Supprimer cette spécialité ?');">
+                                                <form class="cell-inline-form" method="POST" action="{{ route('admin.specialties.destroy', $specialty) }}"
+                                                      data-confirm-title="Supprimer cette spécialité ?"
+                                                      data-confirm="La spécialité « {{ $specialty->name }} » sera définitivement supprimée de la plateforme. Cette action est irréversible."
+                                                      data-confirm-ok="Supprimer la spécialité"
+                                                      data-confirm-variant="danger">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button>

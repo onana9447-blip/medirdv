@@ -12,7 +12,13 @@ class DoctorController extends Controller
     public function index(Request $request)
     {
         $doctors = Doctor::with(['user','specialty'])->withAvg('reviews','rating')->withCount('reviews')->where('is_active',true)
-            ->when($request->filled('q'), fn($q) => $q->whereHas('user', fn($u) => $u->where('name','like','%'.$request->q.'%')))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = '%'.trim($request->q).'%';
+                $q->where(function ($query) use ($term) {
+                    $query->whereHas('user', fn($u) => $u->where('name', 'like', $term))
+                        ->orWhereHas('specialty', fn($s) => $s->where('name', 'like', $term));
+                });
+            })
             ->when($request->filled('specialty'), fn($q) => $q->where('specialty_id',$request->specialty))->paginate(12)->withQueryString();
         return view('doctors.index', ['doctors'=>$doctors,'specialties'=>Specialty::where('is_active',true)->orderBy('name')->get()]);
     }

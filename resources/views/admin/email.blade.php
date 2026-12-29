@@ -96,8 +96,8 @@
                                         Gmail SMTP
                                         <span>Les emails partent réellement vers la boîte du patient</span>
                                     @else
-                                        Journal (démonstration)
-                                        <span>Aucun email réel n’est envoyé tant que Gmail n’est pas configuré</span>
+                                        Journal interne (mode test)
+                                        <span>Les emails sont enregistrés dans le journal du serveur tant que Gmail n’est pas configuré</span>
                                     @endif
                                 </dd>
                             </div>
@@ -111,7 +111,7 @@
                             </div>
                             <div>
                                 <dt>Déclenchement</dt>
-                                <dd>À la confirmation d’un rendez-vous <span>Par le médecin ou l’administrateur</span></dd>
+                                <dd>Confirmation et annulation d’un rendez-vous <span>Par le médecin, l’administrateur ou le patient</span></dd>
                             </div>
                         </dl>
                     </div>

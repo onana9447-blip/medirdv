@@ -21,7 +21,7 @@
             'question' => 'Je cherche un dermatologue à Casablanca cette semaine.',
             'steps' => [
                 ['tag' => 'Spécialité', 'tone' => 'mint', 'title' => 'Dermatologie trouvée dans l’annuaire', 'detail' => 'Un praticien actif dans cette spécialité.'],
-                ['tag' => 'Médecin', 'tone' => 'info', 'title' => 'Dr Démo 2 · Dermatologie', 'detail' => 'Centre médical, Casablanca · 7 ans d’expérience · 250 MAD'],
+                ['tag' => 'Médecin', 'tone' => 'info', 'title' => 'Dr Salma El Idrissi · Dermatologie', 'detail' => 'Cabinet Atlas, Casablanca · 9 ans d’expérience · 250 MAD'],
                 ['tag' => 'Créneau', 'tone' => 'warn', 'title' => 'Créneaux libres affichés pour la date choisie', 'detail' => 'Le serveur recalcule les disponibilités et retire les créneaux déjà pris.'],
                 ['tag' => 'Confirmation', 'tone' => 'mint', 'title' => 'Demande envoyée, en attente de validation', 'detail' => 'Le médecin confirme ou refuse la demande depuis son espace.'],
             ],
@@ -32,7 +32,7 @@
             'question' => 'Un pédiatre pour mon enfant, au plus tôt.',
             'steps' => [
                 ['tag' => 'Spécialité', 'tone' => 'mint', 'title' => 'Pédiatrie trouvée dans l’annuaire', 'detail' => 'Un praticien actif dans cette spécialité.'],
-                ['tag' => 'Médecin', 'tone' => 'info', 'title' => 'Dr Démo 3 · Pédiatrie', 'detail' => 'Centre médical, Casablanca · 8 ans d’expérience · 250 MAD'],
+                ['tag' => 'Médecin', 'tone' => 'info', 'title' => 'Dr Youssef Berrada · Pédiatrie', 'detail' => 'Clinique Al Amal, Casablanca · 11 ans d’expérience · 250 MAD'],
                 ['tag' => 'Créneau', 'tone' => 'warn', 'title' => 'Horaires hebdomadaires vérifiés pour la date', 'detail' => 'Les créneaux déjà réservés ou en attente sont retirés de la liste.'],
                 ['tag' => 'Confirmation', 'tone' => 'mint', 'title' => 'Demande de rendez-vous envoyée', 'detail' => 'Le suivi se fait dans l’espace patient, avec annulation possible jusqu’à 24 h avant.'],
             ],
@@ -43,7 +43,7 @@
             'question' => 'Je voudrais un avis en cardiologie.',
             'steps' => [
                 ['tag' => 'Spécialité', 'tone' => 'mint', 'title' => 'Cardiologie trouvée dans l’annuaire', 'detail' => 'Un praticien actif dans cette spécialité.'],
-                ['tag' => 'Médecin', 'tone' => 'info', 'title' => 'Dr Démo 1 · Cardiologie', 'detail' => 'Centre médical, Casablanca · 6 ans d’expérience · 250 MAD'],
+                ['tag' => 'Médecin', 'tone' => 'info', 'title' => 'Dr Amine Benjelloun · Cardiologie', 'detail' => 'Résidence Al Manar, Casablanca · 12 ans d’expérience · 250 MAD'],
                 ['tag' => 'Créneau', 'tone' => 'warn', 'title' => 'Créneaux calculés à partir des disponibilités', 'detail' => 'Chaque créneau est contrôlé une seconde fois au moment de l’envoi.'],
                 ['tag' => 'Confirmation', 'tone' => 'mint', 'title' => 'Rendez-vous en attente de confirmation', 'detail' => 'Le médecin valide la demande ; le statut se met à jour dans votre espace.'],
             ],
@@ -82,7 +82,7 @@
                     <p class="hero-ed-lead">Recherchez un professionnel de santé, consultez ses disponibilités réelles et envoyez votre demande de rendez-vous en quelques clics — sans appel ni déplacement.</p>
                     <div class="hero-ed-cta">
                         <a class="hero-ed-bracket" href="#experience">( Trouver un médecin )</a>
-                        <button class="hero-ed-bracket hero-ed-bracket-ghost" type="button" data-dialog-open="demo-dialog">( Voir la démo )</button>
+                        <button class="hero-ed-bracket hero-ed-bracket-ghost" type="button" data-dialog-open="demo-dialog">( Découvrir le parcours )</button>
                     </div>
                 </div>
             </div>
@@ -194,8 +194,8 @@
                 </div>
                 <div class="search-form">
                     <div class="field">
-                        <label for="doctor-query">Nom du médecin</label>
-                        <input id="doctor-query" class="input" type="search" name="q" placeholder="Ex. : Dr Démo 2" autocomplete="off">
+                        <label for="doctor-query">Nom du médecin ou spécialité</label>
+                        <input id="doctor-query" class="input" type="search" name="q" placeholder="Ex. : Dr Benjelloun ou Cardiologie" autocomplete="off">
                     </div>
                     <div class="field">
                         <label for="specialty">Spécialité</label>
@@ -326,7 +326,7 @@
             <div class="section-head">
                 <p class="eyebrow">Professionnels de santé</p>
                 <h2>Les médecins à <em>découvrir</em></h2>
-                <p>Des profils de démonstration (photos d’illustration) pour explorer l’annuaire et le parcours de réservation.</p>
+                <p>Des praticiens sélectionnés à Casablanca, avec leurs spécialités, tarifs, adresses et disponibilités.</p>
             </div>
             <a class="text-link" href="{{ route('doctors.index') }}">
                 Voir tous les médecins
@@ -353,19 +353,19 @@
     </div>
 </section>
 
-{{-- ============================== DÉMO ============================== --}}
+{{-- ============================== PARCOURS PATIENT ============================== --}}
 <section class="section section-alt" id="demo">
     <div class="container">
         <div class="demo-band">
             <div>
-                <p class="eyebrow">Démo locale</p>
-                <h2>Essayez le parcours, <em>sans compte</em> et sans réservation réelle.</h2>
-                <p>Choisissez une question d’exemple et avancez étape par étape dans une simulation de la prise de rendez-vous. Les données affichées sont fictives.</p>
+                <p class="eyebrow">Parcours patient</p>
+                <h2>Découvrez le parcours de réservation, <em>étape par étape.</em></h2>
+                <p>Choisissez une question d’exemple et suivez chaque étape, de la recherche du praticien jusqu’à la confirmation de la demande.</p>
             </div>
             <div class="demo-actions">
                 <button class="btn btn-primary btn-lg" type="button" data-dialog-open="demo-dialog">
                     <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
-                    Ouvrir la démo interactive
+                    Découvrir le parcours
                 </button>
                 <a class="btn btn-light btn-lg" href="{{ route('doctors.index') }}">Voir les médecins</a>
             </div>
@@ -373,19 +373,19 @@
     </div>
 </section>
 
-{{-- ============================== DIALOGUE DÉMO ============================== --}}
+{{-- ============================== DIALOGUE PARCOURS ============================== --}}
 <dialog id="demo-dialog" class="app-dialog" aria-labelledby="demo-dialog-title">
     <div class="dialog-head">
         <div>
-            <p class="eyebrow">Démo locale</p>
+            <p class="eyebrow">Parcours patient</p>
             <h2 id="demo-dialog-title">Parcours de rendez-vous</h2>
         </div>
-        <button class="icon-btn" type="button" data-dialog-close aria-label="Fermer la démo">
+        <button class="icon-btn" type="button" data-dialog-close aria-label="Fermer l’aperçu">
             <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
     </div>
     <div class="dialog-body">
-        <p class="dialog-lead">Choisissez une question d’exemple, puis avancez étape par étape. Cette simulation utilise des données de démonstration : aucune réservation réelle n’est créée.</p>
+        <p class="dialog-lead">Choisissez une question d’exemple, puis avancez étape par étape pour découvrir comment se déroule une prise de rendez-vous sur MediRendezVous.</p>
         <div class="demo-tabs" role="group" aria-label="Choisir une question d’exemple" data-demo-dialog-tabs></div>
         <div class="demo-question"><span class="demo-question-label">Vous</span><p data-demo-dialog-question>{{ $firstScenario['question'] }}</p></div>
         <div class="demo-stage" data-demo-dialog-stage></div>
@@ -438,7 +438,7 @@
             '<div class="pw-step-head"><span class="pw-step-num">' + pad(state.step + 1) + '</span><span class="tag ' + (toneClass[step.tone] || 'tag-neutral') + '">' + step.tag + '</span></div>' +
             '<h3>' + step.title + '</h3>' +
             '<p>' + step.detail + '</p>' +
-            '<div class="demo-step-meta">Étape ' + (state.step + 1) + ' sur ' + total + ' · Données de démonstration</div>' +
+            '<div class="demo-step-meta">Étape ' + (state.step + 1) + ' sur ' + total + ' · Aperçu du parcours</div>' +
         '</div>';
         dotsBox.innerHTML = scenario.steps.map(function (_, i) {
             var cls = i < state.step ? 'is-done' : (i === state.step ? 'is-current' : '');
@@ -448,7 +448,7 @@
         prevBtn.disabled = state.step === 0;
         var last = state.step === total - 1;
         nextBtn.textContent = last ? 'Recommencer' : 'Suivant';
-        nextBtn.setAttribute('aria-label', last ? 'Recommencer la démonstration' : 'Étape suivante');
+        nextBtn.setAttribute('aria-label', last ? 'Recommencer le parcours' : 'Étape suivante');
     }
 
     tabsBox.addEventListener('click', function (event) {

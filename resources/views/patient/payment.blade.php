@@ -38,7 +38,7 @@
                 <div class="panel-body">
                     <div class="alert alert-warning demo-banner" role="note">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>
-                        <span><strong>Mode démonstration :</strong> aucun montant réel n’est débité et aucune donnée bancaire n’est enregistrée. Utilisez la carte de test proposée ci-dessous.</span>
+                        <span><strong>Environnement de test :</strong> aucun montant réel n’est débité et aucune donnée bancaire n’est enregistrée. Utilisez la carte de test proposée ci-dessous pour simuler le paiement.</span>
                     </div>
 
                     @if($errors->any())
@@ -62,7 +62,7 @@
                                     </span>
                                     <span class="pay-method-text">
                                         <strong>Carte bancaire</strong>
-                                        <em>Paiement en ligne simulé, confirmation immédiate</em>
+                                        <em>Paiement en ligne sécurisé — confirmation immédiate</em>
                                     </span>
                                 </span>
                             </label>

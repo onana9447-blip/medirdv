@@ -59,7 +59,7 @@
 
 <div class="field">
     <label for="clinic_address">Adresse du cabinet</label>
-    <input id="clinic_address" class="input @error('clinic_address') is-invalid @enderror" type="text" name="clinic_address" value="{{ old('clinic_address', $doctor->clinic_address) }}" maxlength="255" required placeholder="Ex. Centre médical, Casablanca">
+    <input id="clinic_address" class="input @error('clinic_address') is-invalid @enderror" type="text" name="clinic_address" value="{{ old('clinic_address', $doctor->clinic_address) }}" maxlength="255" required placeholder="Ex. Cabinet Atlas, 12 rue Ibnou Mounir, Casablanca">
     @error('clinic_address')
         <p class="field-error">{{ $message }}</p>
     @enderror

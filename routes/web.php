@@ -9,6 +9,8 @@ Route::get('/', function () {
 Route::get('/medecins',[DoctorController::class,'index'])->name('doctors.index');
 Route::get('/medecins/{doctor}',[DoctorController::class,'show'])->name('doctors.show');
 Route::get('/medecins/{doctor}/creneaux',[AppointmentController::class,'slots'])->name('appointments.slots');
+Route::view('/mentions-legales', 'legal.mentions')->name('legal.mentions');
+Route::view('/politique-de-confidentialite', 'legal.privacy')->name('legal.privacy');
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', fn() => match(auth()->user()->role) {'admin'=>redirect()->route('admin.dashboard'),'doctor'=>redirect()->route('doctor.dashboard'),default=>redirect()->route('patient.dashboard') })->name('dashboard');
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function(){

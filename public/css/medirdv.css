@@ -2897,6 +2897,43 @@ a.profile-rating:hover { text-decoration: underline; }
 .avail-row.is-off { background: var(--qdw-gray-25); }
 .avail-row.is-off .avail-times { opacity: 0.45; }
 
+.footer-legal { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.footer-legal a { color: inherit; text-decoration: none; }
+.footer-legal a:hover { color: var(--qdw-ink-950); text-decoration: underline; }
+
+.confirm-dialog { width: min(470px, calc(100vw - 32px)); }
+.confirm-body { display: flex; align-items: flex-start; gap: 16px; padding: 24px 24px 20px; }
+.confirm-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--color-warning-bg);
+    border: 1px solid var(--color-warning-border);
+    color: #B26A00;
+}
+.confirm-dialog.is-danger .confirm-icon {
+    background: var(--color-error-bg);
+    border-color: var(--color-error-border);
+    color: #B3261E;
+}
+.confirm-body h2 { font-size: 18px; letter-spacing: -0.015em; margin: 2px 0 6px; color: var(--qdw-ink-950); }
+.confirm-body p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-text-secondary); }
+.confirm-foot { justify-content: flex-end; }
+.confirm-dialog .btn-danger { background: #D92D20; border-color: #D92D20; }
+.confirm-dialog .btn-danger:hover { background: #B42318; border-color: #B42318; }
+.legal-content { font-size: 14.5px; line-height: 1.75; color: var(--color-text-secondary); }
+.legal-content h2 { font-size: 17px; letter-spacing: -0.01em; color: var(--qdw-ink-950); margin: 26px 0 8px; }
+.legal-content h2:first-child { margin-top: 0; }
+.legal-content p { margin: 0 0 10px; }
+.legal-content ul { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.legal-content a { color: var(--qdw-brand-500); font-weight: 600; text-decoration: none; }
+.legal-content a:hover { text-decoration: underline; }
+.legal-updated { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--color-border-tertiary); font-size: 12.5px; color: var(--color-text-tertiary); }
+
 @media (max-width: 760px) {
     .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
     .avail-row { flex-direction: column; align-items: stretch; gap: 12px; }
@@ -2904,6 +2941,9 @@ a.profile-rating:hover { text-decoration: underline; }
     .avail-times { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .avail-sep { display: none; }
     .avail-times .field:last-child { grid-column: 1 / -1; }
+    .confirm-body { padding: 20px 18px 16px; gap: 12px; }
+    .confirm-dialog .confirm-foot { padding: 14px 18px; }
+    .confirm-dialog .confirm-foot .btn { flex: 1; }
 }
 
 @media (max-width: 960px) {

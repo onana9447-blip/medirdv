@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AppointmentCancelled;
 use App\Mail\AppointmentConfirmed;
 use App\Models\Appointment;
 use App\Models\Doctor;
@@ -52,6 +53,16 @@ class AppointmentController extends Controller
                 Log::warning('Échec de l’envoi de l’email de confirmation : '.$e->getMessage());
                 $message .= ' Email non envoyé : vérifiez les paramètres email.';
             }
+        } elseif ($data['status'] === 'cancelled') {
+            $appointment->load(['doctor.user', 'doctor.specialty', 'patient']);
+            $cancelledBy = $request->user()->role === 'admin' ? 'admin' : 'doctor';
+            try {
+                Mail::to($appointment->patient->email)->send(new AppointmentCancelled($appointment, $cancelledBy));
+                $message = 'Rendez-vous annulé. Un email d’information a été envoyé à '.$appointment->patient->email.'.';
+            } catch (\Throwable $e) {
+                Log::warning('Échec de l’envoi de l’email d’annulation : '.$e->getMessage());
+                $message = 'Rendez-vous annulé. Email non envoyé : vérifiez les paramètres email.';
+            }
         }
         return back()->with('status', $message);
     }
@@ -61,6 +72,14 @@ class AppointmentController extends Controller
         abort_unless($appointment->patient_id === $request->user()->id, 403);
         abort_unless($appointment->status === 'pending' && $appointment->starts_at->gt(now()->addHours(24)), 422, 'L’annulation doit intervenir au moins 24 heures avant le rendez-vous.');
         $appointment->update(['status' => 'cancelled']);
-        return back()->with('status', 'Rendez-vous annulé.');
+        $appointment->load(['doctor.user', 'doctor.specialty', 'patient']);
+        $message = 'Rendez-vous annulé.';
+        try {
+            Mail::to($appointment->patient->email)->send(new AppointmentCancelled($appointment, 'patient'));
+            $message .= ' Un email récapitulatif vous a été envoyé à '.$appointment->patient->email.'.';
+        } catch (\Throwable $e) {
+            Log::warning('Échec de l’envoi de l’email d’annulation : '.$e->getMessage());
+        }
+        return back()->with('status', $message);
     }
 }

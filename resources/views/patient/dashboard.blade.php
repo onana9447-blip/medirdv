@@ -127,7 +127,11 @@
                                                     <a class="btn btn-sm btn-outline" href="{{ route('doctors.show', $a->doctor) }}#avis">Laisser un avis</a>
                                                 @endif
                                                 @if($canCancel)
-                                                    <form class="cell-inline-form" method="POST" action="{{ route('patient.appointments.cancel', $a) }}" onsubmit="return confirm('Annuler ce rendez-vous ?');">
+                                                    <form class="cell-inline-form" method="POST" action="{{ route('patient.appointments.cancel', $a) }}"
+                                                          data-confirm-title="Annuler ce rendez-vous ?"
+                                                          data-confirm="Votre rendez-vous du {{ $a->starts_at->format('d/m/Y à H:i') }} avec {{ $a->doctor->user->name }} ({{ $a->doctor->specialty->name }}) sera annulé et le créneau redeviendra disponible. Un email récapitulatif vous sera envoyé."
+                                                          data-confirm-ok="Annuler le rendez-vous"
+                                                          data-confirm-variant="danger">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button class="btn btn-sm btn-outline-danger" type="submit">Annuler</button>
