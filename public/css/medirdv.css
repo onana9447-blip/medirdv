@@ -2984,3 +2984,8 @@ a.profile-rating:hover { text-decoration: underline; }
         transition-duration: 0.001ms !important;
     }
 }
+
+.photo-upload { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.photo-upload .avatar { flex-shrink: 0; }
+.photo-upload-control { flex: 1; min-width: 220px; }
+.photo-upload-control input[type="file"] { padding: 10px 12px; height: auto; }

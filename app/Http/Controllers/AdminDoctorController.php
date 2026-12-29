@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 
@@ -31,8 +32,11 @@ class AdminDoctorController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
+        $photoPath = $request->hasFile('photo')
+            ? $request->file('photo')->store('doctors', 'public')
+            : null;
 
-        DB::transaction(function () use ($data) {
+        DB::transaction(function () use ($data, $photoPath) {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -44,6 +48,7 @@ class AdminDoctorController extends Controller
             $doctor = Doctor::create([
                 'user_id' => $user->id,
                 'specialty_id' => $data['specialty_id'],
+                'photo_path' => $photoPath,
                 'clinic_address' => $data['clinic_address'],
                 'bio' => $data['bio'] ?? null,
                 'consultation_fee' => $data['consultation_fee'],
@@ -80,8 +85,12 @@ class AdminDoctorController extends Controller
     {
         $doctor->load('user');
         $data = $this->validated($request, $doctor);
+        $previousPhoto = $doctor->photo_path;
+        $newPhoto = $request->hasFile('photo')
+            ? $request->file('photo')->store('doctors', 'public')
+            : null;
 
-        DB::transaction(function () use ($data, $doctor) {
+        DB::transaction(function () use ($data, $doctor, $newPhoto) {
             $userData = [
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -94,6 +103,7 @@ class AdminDoctorController extends Controller
 
             $doctor->update([
                 'specialty_id' => $data['specialty_id'],
+                'photo_path' => $newPhoto ?? $doctor->photo_path,
                 'clinic_address' => $data['clinic_address'],
                 'bio' => $data['bio'] ?? null,
                 'consultation_fee' => $data['consultation_fee'],
@@ -101,6 +111,10 @@ class AdminDoctorController extends Controller
                 'is_active' => $data['is_active'],
             ]);
         });
+
+        if ($newPhoto && $previousPhoto && $previousPhoto !== $newPhoto) {
+            Storage::disk('public')->delete($previousPhoto);
+        }
 
         return redirect()->route('admin.doctors.index')->with('status', 'Fiche du médecin mise à jour.');
     }
@@ -125,6 +139,7 @@ class AdminDoctorController extends Controller
             'consultation_fee' => ['required', 'numeric', 'min:0', 'max:999999'],
             'experience_years' => ['required', 'integer', 'min:0', 'max:80'],
             'bio' => ['nullable', 'string', 'max:5000'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'password' => $doctor
                 ? ['nullable', 'confirmed', Rules\Password::defaults()]
                 : ['required', 'confirmed', Rules\Password::defaults()],
@@ -134,6 +149,10 @@ class AdminDoctorController extends Controller
             'email.unique' => 'Cette adresse email est déjà utilisée par un autre compte.',
             'specialty_id.exists' => 'Choisissez une spécialité valide.',
             'password.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
+            'photo.image' => 'La photo doit être une image valide.',
+            'photo.mimes' => 'La photo doit être au format JPG, PNG ou WebP.',
+            'photo.max' => 'La photo ne doit pas dépasser 2 Mo.',
+            'photo.uploaded' => 'La photo n’a pas pu être envoyée (fichier trop lourd ou erreur serveur).',
         ]);
 
         $data['is_active'] = $request->boolean('is_active');

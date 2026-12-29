@@ -39,7 +39,7 @@
                             </ul>
                         </div>
                     @endif
-                    <form class="stack-form" method="POST" action="{{ route('admin.doctors.store') }}" autocomplete="off">
+                    <form class="stack-form" method="POST" enctype="multipart/form-data" action="{{ route('admin.doctors.store') }}" autocomplete="off">
                         @csrf
                         @include('admin.doctors._form')
                     </form>

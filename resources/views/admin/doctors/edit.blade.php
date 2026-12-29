@@ -41,7 +41,7 @@
                             </ul>
                         </div>
                     @endif
-                    <form class="stack-form" method="POST" action="{{ route('admin.doctors.update', $doctor) }}" autocomplete="off">
+                    <form class="stack-form" method="POST" enctype="multipart/form-data" action="{{ route('admin.doctors.update', $doctor) }}" autocomplete="off">
                         @csrf
                         @method('PATCH')
                         @include('admin.doctors._form')

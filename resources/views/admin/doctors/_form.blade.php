@@ -83,8 +83,29 @@
 </div>
 
 <div class="field">
-    <label for="bio">Présentation <span class="label-optional">(facultatif)</span></label>
+    <label for="photo">Photo du médecin <span class="label-optional">(facultatif)</span></label>
+    <div class="photo-upload">
+        <span class="avatar avatar-xl" aria-hidden="true">
+            @if($doctor->photo_path)
+                <img src="{{ asset('storage/'.$doctor->photo_path) }}" alt="">
+            @else
+                {{ mb_strtoupper(mb_substr($doctor->user?->name ?: 'M', 0, 1)) }}
+            @endif
+        </span>
+        <div class="photo-upload-control">
+            <input id="photo" class="input @error('photo') is-invalid @enderror" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+            <p class="field-hint">JPG, PNG ou WebP — 2 Mo maximum. La photo apparaît dans l’annuaire et sur la fiche publique.{{ $isEdit && $doctor->photo_path ? ' Choisissez une nouvelle image pour remplacer la photo actuelle.' : '' }}</p>
+            @error('photo')
+                <p class="field-error">{{ $message }}</p>
+            @enderror
+        </div>
+    </div>
+</div>
+
+<div class="field">
+    <label for="bio">Description du médecin <span class="label-optional">(facultatif)</span></label>
     <textarea id="bio" class="textarea @error('bio') is-invalid @enderror" name="bio" rows="4" maxlength="5000" placeholder="Parcours, approche de soins, langues parlées…">{{ old('bio', $doctor->bio) }}</textarea>
+    <p class="field-hint">Texte affiché sur la fiche publique du médecin.</p>
     @error('bio')
         <p class="field-error">{{ $message }}</p>
     @enderror
