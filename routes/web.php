@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AdminAppointmentController, AdminController, AdminDoctorController, AppointmentController, AvailabilityController, DoctorController, EmailSettingsController, PatientController, PaymentController, ProfileController, ReviewController, SpecialtyController};
+use App\Http\Controllers\{AdminAppointmentController, AdminController, AdminDoctorController, AppointmentController, AvailabilityController, DoctorController, EmailSettingsController, PatientController, PaymentController, PaymentSettingsController, ProfileController, ReviewController, SpecialtyController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,6 +11,7 @@ Route::get('/medecins/{doctor}',[DoctorController::class,'show'])->name('doctors
 Route::get('/medecins/{doctor}/creneaux',[AppointmentController::class,'slots'])->name('appointments.slots');
 Route::view('/mentions-legales', 'legal.mentions')->name('legal.mentions');
 Route::view('/politique-de-confidentialite', 'legal.privacy')->name('legal.privacy');
+Route::get('/patient/paiement/retour', [PaymentController::class, 'return'])->name('payments.return');
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', fn() => match(auth()->user()->role) {'admin'=>redirect()->route('admin.dashboard'),'doctor'=>redirect()->route('doctor.dashboard'),default=>redirect()->route('patient.dashboard') })->name('dashboard');
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function(){
@@ -23,6 +24,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/email',[EmailSettingsController::class,'edit'])->name('email.edit');
         Route::post('/email',[EmailSettingsController::class,'update'])->name('email.update');
         Route::post('/email/test',[EmailSettingsController::class,'test'])->name('email.test');
+        Route::get('/paiement',[PaymentSettingsController::class,'edit'])->name('payment.edit');
+        Route::post('/paiement',[PaymentSettingsController::class,'update'])->name('payment.update');
+        Route::post('/paiement/test',[PaymentSettingsController::class,'test'])->name('payment.test');
     });
     Route::middleware('doctor')->prefix('medecin')->name('doctor.')->group(function(){Route::get('/',[DoctorController::class,'dashboard'])->name('dashboard'); Route::get('/disponibilites',[AvailabilityController::class,'edit'])->name('availability.edit'); Route::put('/disponibilites',[AvailabilityController::class,'update'])->name('availability.update'); Route::patch('/profil',[DoctorController::class,'updateProfile'])->name('profile.update'); Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');});
     Route::middleware('patient')->prefix('patient')->name('patient.')->group(function(){

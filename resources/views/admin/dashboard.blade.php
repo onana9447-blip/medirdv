@@ -33,6 +33,7 @@
                 <a class="btn btn-outline" href="{{ route('admin.specialties.index') }}">Spécialités</a>
                 <a class="btn btn-outline" href="{{ route('admin.appointments.index') }}">Tous les rendez-vous</a>
                 <a class="btn btn-outline" href="{{ route('admin.email.edit') }}">Paramètres email</a>
+                <a class="btn btn-outline" href="{{ route('admin.payment.edit') }}">Paiements</a>
             </div>
         </div>
 

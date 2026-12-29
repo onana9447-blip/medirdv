@@ -2869,6 +2869,21 @@ a.profile-rating:hover { text-decoration: underline; }
 .mail-form .field-hint a { color: var(--qdw-brand-500); font-weight: 600; text-decoration: none; }
 .mail-form .field-hint a:hover { text-decoration: underline; }
 .admin-columns code { font-family: var(--font-mono); font-size: 12px; background: rgba(15, 23, 42, 0.06); padding: 1px 5px; border-radius: 5px; }
+/* Paiement CMI (redirection + admin) */
+.pay-method.is-disabled { cursor: not-allowed; }
+.pay-method.is-disabled .pay-method-body { opacity: 0.55; background: var(--qdw-gray-50); }
+.pay-method.is-disabled:hover .pay-method-body { border-color: var(--color-border-tertiary); }
+.gateway-panel { max-width: 560px; margin: 48px auto; }
+.gateway-panel .panel-body { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 32px; }
+.gateway-spinner { width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--qdw-brand-100, #DBEAFE); border-top-color: var(--qdw-brand-500); animation: gateway-spin 0.8s linear infinite; margin-bottom: 18px; }
+@keyframes gateway-spin { to { transform: rotate(360deg); } }
+.gateway-title { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; color: var(--qdw-ink-950); }
+.gateway-text { margin: 0 0 6px; font-size: 14.5px; color: var(--qdw-ink-900); line-height: 1.55; }
+.gateway-sub { margin: 0 0 22px; font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+.gateway-form { margin-bottom: 18px; }
+.gateway-secure { margin: 0; font-size: 12px; color: var(--color-text-tertiary); }
+.cmi-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.55; color: var(--qdw-ink-900); }
+.cmi-code-gap { display: block; margin-top: 4px; }
 
 /* Admin & médecin : formulaires, filtres, disponibilités */
 .admin-form { max-width: 780px; }
