@@ -11,12 +11,26 @@ class DoctorController extends Controller
 {
     public function index(Request $request)
     {
-        $doctors = Doctor::with(['user','specialty'])->where('is_active',true)
+        $doctors = Doctor::with(['user','specialty'])->withAvg('reviews','rating')->withCount('reviews')->where('is_active',true)
             ->when($request->filled('q'), fn($q) => $q->whereHas('user', fn($u) => $u->where('name','like','%'.$request->q.'%')))
             ->when($request->filled('specialty'), fn($q) => $q->where('specialty_id',$request->specialty))->paginate(12)->withQueryString();
         return view('doctors.index', ['doctors'=>$doctors,'specialties'=>Specialty::where('is_active',true)->orderBy('name')->get()]);
     }
-    public function show(Doctor $doctor) { abort_unless($doctor->is_active,404); return view('doctors.show', compact('doctor')); }
+    public function show(Doctor $doctor, Request $request)
+    {
+        abort_unless($doctor->is_active,404);
+        $doctor->load(['user','specialty']);
+        $reviews = $doctor->reviews()->with('patient')->orderByDesc('created_at')->orderByDesc('id')->get();
+        $ratingAvg = $reviews->count() ? round((float) $reviews->avg('rating'), 1) : null;
+        $ratingCount = $reviews->count();
+        $userReview = null;
+        $canReview = false;
+        if ($request->user() && $request->user()->role === 'patient') {
+            $userReview = $reviews->firstWhere('patient_id', $request->user()->id);
+            $canReview = !$userReview && $doctor->appointments()->where('patient_id', $request->user()->id)->whereIn('status',['confirmed','completed'])->exists();
+        }
+        return view('doctors.show', compact('doctor','reviews','ratingAvg','ratingCount','userReview','canReview'));
+    }
     public function dashboard(Request $request)
     {
         $doctor = $request->user()->doctor()->with('specialty')->firstOrFail();

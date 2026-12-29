@@ -18,7 +18,7 @@
             <div>
                 <p class="eyebrow">Espace patient</p>
                 <h1 class="page-title">Bonjour, {{ auth()->user()->name }}</h1>
-                <p class="page-sub">Vos rendez-vous et leur statut, au même endroit.</p>
+                <p class="page-sub">Vos rendez-vous, leur paiement et leur statut, au même endroit.</p>
             </div>
             <div class="page-actions">
                 <a class="btn btn-outline" href="{{ route('profile.edit') }}">Mon profil</a>
@@ -68,7 +68,8 @@
                                 <th>Date</th>
                                 <th>Motif</th>
                                 <th>Statut</th>
-                                <th><span class="sr-only">Action</span></th>
+                                <th>Paiement</th>
+                                <th><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -76,6 +77,27 @@
                                 @php
                                     [$label, $badgeClass] = $badges[$a->status] ?? [ucfirst($a->status), 'badge-neutral'];
                                     $canCancel = $a->status === 'pending' && $a->starts_at->gt(now()->addHours(24));
+                                    $canPay = $a->status === 'confirmed' && $a->payment_status !== 'paid';
+                                    $canReview = in_array($a->status, ['confirmed', 'completed'], true) && !in_array($a->doctor_id, $reviewedDoctorIds, true);
+                                    $hasActions = $canPay || $canReview || $canCancel;
+
+                                    if ($a->payment_status === 'paid') {
+                                        $payLabel = 'Payé';
+                                        $payClass = 'badge-paid';
+                                        $paySub = $a->payment_method === 'card' ? 'Carte bancaire' : null;
+                                    } elseif ($a->payment_method === 'clinic') {
+                                        $payLabel = 'À régler à la clinique';
+                                        $payClass = 'badge-pending';
+                                        $paySub = null;
+                                    } elseif (in_array($a->status, ['confirmed', 'completed'], true)) {
+                                        $payLabel = 'Non payé';
+                                        $payClass = 'badge-pending';
+                                        $paySub = null;
+                                    } else {
+                                        $payLabel = '—';
+                                        $payClass = null;
+                                        $paySub = null;
+                                    }
                                 @endphp
                                 <tr>
                                     <td class="cell-primary cell-main">
@@ -85,15 +107,37 @@
                                     <td data-label="Date">{{ $a->starts_at->format('d/m/Y · H:i') }}</td>
                                     <td data-label="Motif">{{ $a->reason ? Str::limit($a->reason, 50) : '—' }}</td>
                                     <td data-label="Statut"><span class="badge {{ $badgeClass }}">{{ $label }}</span></td>
-                                    @if($canCancel)
-                                        <td class="cell-actions" data-label="Action">
-                                            <form class="cell-inline-form" method="POST" action="{{ route('patient.appointments.cancel', $a) }}" onsubmit="return confirm('Annuler ce rendez-vous ?');">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button class="btn btn-sm btn-outline-danger" type="submit">Annuler</button>
-                                            </form>
-                                        </td>
-                                    @endif
+                                    <td data-label="Paiement">
+                                        @if($payClass)
+                                            <span class="badge {{ $payClass }}">{{ $payLabel }}</span>
+                                            @if($paySub)
+                                                <span class="cell-sub">{{ $paySub }}</span>
+                                            @endif
+                                        @else
+                                            <span class="cell-empty">—</span>
+                                        @endif
+                                    </td>
+                                    <td class="cell-actions" data-label="Actions">
+                                        @if($hasActions)
+                                            <div class="cell-action-group">
+                                                @if($canPay)
+                                                    <a class="btn btn-sm btn-primary" href="{{ route('patient.appointments.payment.show', $a) }}">Payer</a>
+                                                @endif
+                                                @if($canReview)
+                                                    <a class="btn btn-sm btn-outline" href="{{ route('doctors.show', $a->doctor) }}#avis">Laisser un avis</a>
+                                                @endif
+                                                @if($canCancel)
+                                                    <form class="cell-inline-form" method="POST" action="{{ route('patient.appointments.cancel', $a) }}" onsubmit="return confirm('Annuler ce rendez-vous ?');">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit">Annuler</button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <span class="cell-empty">—</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

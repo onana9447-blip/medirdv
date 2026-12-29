@@ -2721,6 +2721,163 @@ strong { font-weight: 600; }
     .ann-empty { padding: 40px 18px; }
 }
 
+/* --------------------------------------------------------------------------
+   18. Avis patients & paiement
+   -------------------------------------------------------------------------- */
+.stars { --star-size: 15px; display: inline-flex; align-items: center; gap: 2px; line-height: 0; vertical-align: middle; }
+.stars-sm { --star-size: 13px; }
+.stars-lg { --star-size: 22px; }
+.star { position: relative; display: inline-block; width: var(--star-size); height: var(--star-size); color: #DDD7CA; }
+.star svg { display: block; width: var(--star-size); height: var(--star-size); fill: currentColor; }
+.star-fill { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; color: #F5B301; }
+.star-fill svg { max-width: none; }
+
+.ann-card-rating { display: flex; align-items: center; gap: 7px; margin: -2px 0 8px; font-size: 12.5px; color: rgba(244, 238, 226, 0.72); }
+.ann-card-rating .star { color: rgba(244, 238, 226, 0.2); }
+.ann-card-rating .star-fill { color: #F5B301; }
+
+.doctor-rating { display: flex; align-items: center; gap: 6px; margin: -1px 0 8px; font-size: 12.5px; color: var(--color-text-secondary); }
+
+.profile-rating { display: inline-flex; align-items: center; gap: 7px; margin: -4px 0 12px; font-size: 13.5px; color: var(--color-text-secondary); text-decoration: none; }
+.profile-rating strong { color: var(--qdw-ink-950); font-weight: 600; }
+a.profile-rating:hover { text-decoration: underline; }
+.profile-rating-empty { margin: -4px 0 12px; font-size: 13px; color: var(--color-text-tertiary); }
+
+.reviews-panel { margin-top: 20px; scroll-margin-top: 90px; }
+.reviews-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 26px; align-items: start; }
+.reviews-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    border: 1px solid var(--color-border-tertiary);
+    border-radius: var(--radius-xl);
+    background: var(--qdw-gray-50);
+}
+.reviews-score { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 104px; }
+.reviews-score strong { font-family: var(--font-display); font-size: 38px; line-height: 1; letter-spacing: -0.03em; color: var(--qdw-ink-950); }
+.reviews-score > span:last-child { font-size: 12px; color: var(--color-text-tertiary); }
+.rating-bars { list-style: none; margin: 0; padding: 0; flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+.rating-bars li { display: grid; grid-template-columns: 32px minmax(0, 1fr) 22px; align-items: center; gap: 8px; font-size: 12px; color: var(--color-text-secondary); }
+.rating-bar-label { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
+.rating-bar-label svg { width: 11px; height: 11px; fill: #F5B301; }
+.rating-bar-track { height: 7px; border-radius: 99px; background: #E7E0D2; overflow: hidden; }
+.rating-bar-fill { display: block; height: 100%; border-radius: inherit; background: #F5B301; }
+.rating-bar-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--color-text-tertiary); }
+
+.review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.review-item { padding: 16px 0; border-top: 1px solid var(--color-border-tertiary); }
+.review-item:first-child { border-top: 0; padding-top: 2px; }
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.review-author { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.review-avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--qdw-brand-50);
+    border: 1px solid var(--qdw-brand-200);
+    color: #1E40AF;
+    font-size: 13px;
+    font-weight: 600;
+}
+.review-author strong { display: block; font-size: 13.5px; color: var(--qdw-ink-950); line-height: 1.3; }
+.review-author div span { display: block; font-size: 12px; color: var(--color-text-tertiary); }
+.review-comment { margin: 0; font-size: 14px; line-height: 1.65; color: var(--color-text-secondary); }
+.reviews-empty { margin: 0; padding: 16px 0 4px; font-size: 13.5px; color: var(--color-text-tertiary); }
+
+.review-form-card {
+    position: sticky;
+    top: 88px;
+    padding: 20px;
+    border: 1px solid var(--color-border-tertiary);
+    border-radius: var(--radius-xl);
+    background: var(--qdw-gray-50);
+}
+.review-form-card h3 { margin: 0 0 6px; font-size: 16px; letter-spacing: -0.015em; }
+.review-form-hint { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--color-text-secondary); }
+.review-form { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.review-form .field { margin: 0; }
+.review-mine { padding: 12px 14px; border-radius: var(--radius-lg); background: var(--qdw-white); border: 1px solid var(--color-border-tertiary); }
+.review-mine .review-comment { margin-top: 6px; font-size: 13.5px; }
+.alert-list { margin: 0; padding-left: 18px; }
+.alert-list li + li { margin-top: 2px; }
+
+.star-field { border: 0; padding: 0; margin: 0; min-width: 0; }
+.star-field legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--qdw-ink-900); }
+.star-picker { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; width: fit-content; }
+.star-input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.star-picker .star-label { display: inline-flex; padding: 2px; margin: 0; cursor: pointer; color: #D9D2C3; line-height: 0; transition: color 0.12s ease, transform 0.12s ease; }
+.star-label svg { display: block; width: 30px; height: 30px; fill: currentColor; }
+.star-label:hover, .star-label:hover ~ .star-label, .star-input:checked ~ .star-label { color: #F5B301; }
+.star-label:hover { transform: scale(1.08); }
+.star-input:focus-visible + .star-label { outline: 2px solid var(--qdw-brand-500); outline-offset: 2px; border-radius: 7px; }
+
+.badge-paid { background: #E4F5EA; border-color: #B7E0C6; color: #1B6B3A; }
+.cell-action-group { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.cell-empty { color: var(--color-text-tertiary); }
+
+.payment-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 20px; align-items: start; }
+.payment-layout .panel-body { padding: 24px; }
+.demo-banner { margin-bottom: 16px; }
+.payment-layout .alert-error { margin-bottom: 16px; }
+.payment-form { display: flex; flex-direction: column; gap: 18px; }
+.pay-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pay-method { position: relative; display: block; cursor: pointer; }
+.pay-method input { position: absolute; opacity: 0; pointer-events: none; }
+.pay-method-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    height: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--color-border-tertiary);
+    border-radius: var(--radius-xl);
+    background: var(--qdw-white);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.pay-method:hover .pay-method-body { border-color: var(--qdw-gray-400, #C9C4B8); }
+.pay-method input:checked + .pay-method-body { border-color: var(--qdw-brand-500); background: var(--qdw-brand-50); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+.pay-method input:focus-visible + .pay-method-body { outline: 2px solid var(--qdw-brand-500); outline-offset: 2px; }
+.pay-method-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; flex: none; background: var(--qdw-gray-100); color: var(--qdw-ink-900); }
+.pay-method-icon svg { width: 20px; height: 20px; }
+.pay-method input:checked + .pay-method-body .pay-method-icon { background: var(--qdw-brand-500); color: #fff; }
+.pay-method-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pay-method-text strong { font-size: 14px; color: var(--qdw-ink-950); line-height: 1.35; }
+.pay-method-text em { font-style: normal; font-size: 12.5px; line-height: 1.45; color: var(--color-text-secondary); }
+.card-fields { display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 1px solid var(--color-border-tertiary); border-radius: var(--radius-xl); background: var(--qdw-gray-50); }
+.card-fields[hidden] { display: none; }
+.card-fields .form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.card-fields .btn { align-self: flex-start; }
+.pay-recap { margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pay-recap > div { display: flex; flex-direction: column; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border-tertiary); }
+.pay-recap > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.pay-recap dt { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-tertiary); }
+.pay-recap dd { margin: 0; font-size: 14px; font-weight: 500; color: var(--qdw-ink-950); line-height: 1.45; }
+.pay-recap dd span { display: block; font-size: 12.5px; font-weight: 400; color: var(--color-text-tertiary); }
+.pay-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; margin-bottom: 10px; border-radius: var(--radius-xl); background: var(--qdw-brand-50); border: 1px solid var(--qdw-brand-200); }
+.pay-total span { font-size: 13px; font-weight: 500; color: #1E40AF; }
+.pay-total strong { font-size: 20px; letter-spacing: -0.02em; color: #1E3A8A; }
+
+@media (max-width: 960px) {
+    .reviews-layout, .payment-layout { grid-template-columns: minmax(0, 1fr); }
+    .review-form-card { position: static; }
+    .pay-methods { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+    .reviews-panel .panel-body, .payment-layout .panel-body { padding: 16px; }
+    .reviews-summary { padding: 14px; gap: 14px; }
+    .review-form-card { padding: 16px; }
+    .card-fields { padding: 14px; }
+    .card-fields .form-row { grid-template-columns: minmax(0, 1fr); }
+    .review-head { flex-wrap: wrap; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after {

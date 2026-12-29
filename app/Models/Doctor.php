@@ -12,4 +12,5 @@ class Doctor extends Model
     public function specialty() { return $this->belongsTo(Specialty::class); }
     public function appointments() { return $this->hasMany(Appointment::class); }
     public function availabilities() { return $this->hasMany(DoctorAvailability::class); }
+    public function reviews() { return $this->hasMany(Review::class); }
 }

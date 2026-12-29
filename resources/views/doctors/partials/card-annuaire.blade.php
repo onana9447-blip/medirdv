@@ -9,6 +9,12 @@
     </div>
     <div class="ann-card-body">
         <h3>{{ $doctor->user->name }}</h3>
+        @if(($doctor->reviews_count ?? 0) > 0)
+            <p class="ann-card-rating">
+                @include('doctors.partials.stars', ['rating' => $doctor->reviews_avg_rating, 'size' => 'sm'])
+                <span>{{ number_format((float) $doctor->reviews_avg_rating, 1, ',', ' ') }} · {{ $doctor->reviews_count }} {{ $doctor->reviews_count > 1 ? 'avis' : 'avis' }}</span>
+            </p>
+        @endif
         <p class="ann-card-loc">{{ $doctor->clinic_address }}</p>
         <dl class="ann-card-facts">
             <div>

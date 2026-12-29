@@ -24,6 +24,15 @@
             <div>
                 <span class="badge badge-mint badge-plain">{{ $doctor->specialty->name }}</span>
                 <h1 id="doctor-name">{{ $doctor->user->name }}</h1>
+                @if($ratingCount > 0)
+                    <a class="profile-rating" href="#avis" aria-label="Voir les avis clients : {{ number_format($ratingAvg, 1, ',', ' ') }} sur 5, {{ $ratingCount }} avis">
+                        @include('doctors.partials.stars', ['rating' => $ratingAvg, 'size' => 'md'])
+                        <strong>{{ number_format($ratingAvg, 1, ',', ' ') }}</strong>
+                        <span>&middot; {{ $ratingCount }} {{ $ratingCount > 1 ? 'avis patients' : 'avis patient' }}</span>
+                    </a>
+                @else
+                    <p class="profile-rating profile-rating-empty">Aucun avis patient pour le moment</p>
+                @endif
                 <ul class="profile-meta">
                     <li>
                         <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.4 6.5-11a6.5 6.5 0 1 0-13 0c0 5.6 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
@@ -137,6 +146,124 @@
                 </div>
             </aside>
         </div>
+
+        @php
+            $distribution = $reviews->groupBy('rating')->map->count();
+        @endphp
+        <section class="panel reviews-panel" id="avis" aria-labelledby="avis-title">
+            <div class="panel-head">
+                <h2 id="avis-title">Avis des patients</h2>
+                <span class="count">{{ $ratingCount }} {{ $ratingCount > 1 ? 'avis publiés' : 'avis publié' }}</span>
+            </div>
+            <div class="panel-body">
+                <div class="reviews-layout">
+                    <div class="reviews-main">
+                        <div class="reviews-summary">
+                            <div class="reviews-score">
+                                <strong>{{ $ratingCount ? number_format($ratingAvg, 1, ',', ' ') : '—' }}</strong>
+                                @include('doctors.partials.stars', ['rating' => $ratingAvg ?? 0, 'size' => 'lg'])
+                                <span>sur 5 &middot; {{ $ratingCount }} {{ $ratingCount > 1 ? 'avis' : 'avis' }}</span>
+                            </div>
+                            @if($ratingCount > 0)
+                                <ul class="rating-bars" aria-label="Répartition des notes">
+                                    @for($star = 5; $star >= 1; $star--)
+                                        @php
+                                            $starCount = $distribution[$star] ?? 0;
+                                            $starPercent = $ratingCount ? round($starCount / $ratingCount * 100) : 0;
+                                        @endphp
+                                        <li>
+                                            <span class="rating-bar-label">{{ $star }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg></span>
+                                            <span class="rating-bar-track"><span class="rating-bar-fill" style="width: {{ $starPercent }}%"></span></span>
+                                            <span class="rating-bar-count">{{ $starCount }}</span>
+                                        </li>
+                                    @endfor
+                                </ul>
+                            @endif
+                        </div>
+
+                        @if($reviews->isNotEmpty())
+                            <ul class="review-list">
+                                @foreach($reviews as $review)
+                                    <li class="review-item">
+                                        <div class="review-head">
+                                            <div class="review-author">
+                                                <span class="review-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($review->patient->name, 0, 1)) }}</span>
+                                                <div>
+                                                    <strong>{{ $review->patient->name }}</strong>
+                                                    <span>{{ $review->created_at->locale('fr')->translatedFormat('j F Y') }}</span>
+                                                </div>
+                                            </div>
+                                            @include('doctors.partials.stars', ['rating' => $review->rating, 'size' => 'sm'])
+                                        </div>
+                                        <p class="review-comment">{{ $review->comment }}</p>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @else
+                            <p class="reviews-empty">Aucun avis pour le moment. Soyez le premier à partager votre expérience après votre consultation.</p>
+                        @endif
+                    </div>
+
+                    <aside class="reviews-aside">
+                        <div class="review-form-card">
+                            <h3>Laisser un avis</h3>
+                            @auth
+                                @if(auth()->user()->role === 'patient')
+                                    @if($userReview)
+                                        <p class="review-form-hint">Vous avez déjà publié un avis pour ce médecin :</p>
+                                        <div class="review-mine">
+                                            @include('doctors.partials.stars', ['rating' => $userReview->rating, 'size' => 'sm'])
+                                            <p class="review-comment">{{ $userReview->comment }}</p>
+                                        </div>
+                                    @elseif($canReview)
+                                        @if($errors->any())
+                                            <div class="alert alert-error" role="alert">
+                                                <ul class="alert-list">
+                                                    @foreach($errors->all() as $error)
+                                                        <li>{{ $error }}</li>
+                                                    @endforeach
+                                                </ul>
+                                            </div>
+                                        @endif
+                                        <form class="review-form" method="POST" action="{{ route('patient.reviews.store', $doctor) }}">
+                                            @csrf
+                                            <fieldset class="field star-field">
+                                                <legend>Votre note</legend>
+                                                <div class="star-picker">
+                                                    @for($i = 1; $i <= 5; $i++)
+                                                        <input class="star-input" type="radio" id="star-{{ $i }}" name="rating" value="{{ $i }}" @checked((string) old('rating') === (string) $i) required>
+                                                        <label class="star-label" for="star-{{ $i }}" title="{{ $i }} étoile{{ $i > 1 ? 's' : '' }}">
+                                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                                            <span class="sr-only">{{ $i }} étoile{{ $i > 1 ? 's' : '' }}</span>
+                                                        </label>
+                                                    @endfor
+                                                </div>
+                                            </fieldset>
+                                            <div class="field">
+                                                <label for="review-comment">Votre commentaire</label>
+                                                <textarea id="review-comment" name="comment" class="textarea @error('comment') is-invalid @enderror" rows="4" maxlength="1000" placeholder="Partagez votre expérience : accueil, écoute, clarté des explications…" required>{{ old('comment') }}</textarea>
+                                            </div>
+                                            <button class="btn btn-primary btn-block" type="submit">Publier mon avis</button>
+                                        </form>
+                                    @else
+                                        <p class="review-form-hint">Vous pourrez laisser un avis dès qu’un rendez-vous avec {{ $doctor->user->name }} aura été confirmé.</p>
+                                        <a class="btn btn-outline btn-block" href="{{ route('patient.dashboard') }}">Voir mes rendez-vous</a>
+                                    @endif
+                                @else
+                                    <p class="review-form-hint">Seul un compte patient ayant consulté ce médecin peut publier un avis.</p>
+                                @endif
+                            @else
+                                <p class="review-form-hint">Vous avez déjà consulté {{ $doctor->user->name }} ? Connectez-vous avec votre compte patient pour partager votre expérience.</p>
+                                <div class="form-actions">
+                                    <a class="btn btn-primary" href="{{ route('login') }}">Se connecter</a>
+                                    <a class="btn btn-outline" href="{{ route('register') }}">Créer un compte</a>
+                                </div>
+                            @endauth
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 @endsection
