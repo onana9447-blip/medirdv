@@ -28,6 +28,9 @@
                 <h1 class="page-title">Vue d’ensemble</h1>
                 <p class="page-sub">L’activité de la plateforme en un coup d’œil : comptes, médecins et demandes récentes.</p>
             </div>
+            <div class="page-actions">
+                <a class="btn btn-outline" href="{{ route('admin.email.edit') }}">Paramètres email</a>
+            </div>
         </div>
 
         <div class="stat-grid stat-grid-6">

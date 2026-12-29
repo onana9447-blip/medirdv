@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AppointmentConfirmed;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Services\AvailabilityService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class AppointmentController extends Controller
@@ -38,7 +41,18 @@ class AppointmentController extends Controller
         $data = $request->validate(['status' => ['required','in:confirmed,cancelled,completed']]);
         abort_unless($appointment->status === 'pending', 422);
         $appointment->update($data);
-        return back()->with('status', 'Statut du rendez-vous mis à jour.');
+        $message = 'Statut du rendez-vous mis à jour.';
+        if ($data['status'] === 'confirmed') {
+            $appointment->load(['doctor.user', 'doctor.specialty', 'patient']);
+            try {
+                Mail::to($appointment->patient->email)->send(new AppointmentConfirmed($appointment));
+                $message .= ' Email de confirmation envoyé à '.$appointment->patient->email.'.';
+            } catch (\Throwable $e) {
+                Log::warning('Échec de l’envoi de l’email de confirmation : '.$e->getMessage());
+                $message .= ' Email non envoyé : vérifiez les paramètres email.';
+            }
+        }
+        return back()->with('status', $message);
     }
 
     public function cancel(Request $request, Appointment $appointment)

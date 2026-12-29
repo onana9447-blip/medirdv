@@ -2863,6 +2863,13 @@ a.profile-rating:hover { text-decoration: underline; }
 .pay-total span { font-size: 13px; font-weight: 500; color: #1E40AF; }
 .pay-total strong { font-size: 20px; letter-spacing: -0.02em; color: #1E3A8A; }
 
+/* Paramètres email (admin) */
+.mail-form { display: flex; flex-direction: column; gap: 16px; }
+.mail-form .field { margin: 0; }
+.mail-form .field-hint a { color: var(--qdw-brand-500); font-weight: 600; text-decoration: none; }
+.mail-form .field-hint a:hover { text-decoration: underline; }
+.admin-columns code { font-family: var(--font-mono); font-size: 12px; background: rgba(15, 23, 42, 0.06); padding: 1px 5px; border-radius: 5px; }
+
 @media (max-width: 960px) {
     .reviews-layout, .payment-layout { grid-template-columns: minmax(0, 1fr); }
     .review-form-card { position: static; }

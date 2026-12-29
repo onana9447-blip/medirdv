@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AdminController, AppointmentController, DoctorController, PatientController, PaymentController, ProfileController, ReviewController, SpecialtyController};
+use App\Http\Controllers\{AdminController, AppointmentController, DoctorController, EmailSettingsController, PatientController, PaymentController, ProfileController, ReviewController, SpecialtyController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,7 +11,14 @@ Route::get('/medecins/{doctor}',[DoctorController::class,'show'])->name('doctors
 Route::get('/medecins/{doctor}/creneaux',[AppointmentController::class,'slots'])->name('appointments.slots');
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', fn() => match(auth()->user()->role) {'admin'=>redirect()->route('admin.dashboard'),'doctor'=>redirect()->route('doctor.dashboard'),default=>redirect()->route('patient.dashboard') })->name('dashboard');
-    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function(){Route::get('/',[AdminController::class,'index'])->name('dashboard'); Route::resource('specialites',SpecialtyController::class)->names('specialties'); Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');});
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function(){
+        Route::get('/',[AdminController::class,'index'])->name('dashboard');
+        Route::resource('specialites',SpecialtyController::class)->names('specialties');
+        Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');
+        Route::get('/email',[EmailSettingsController::class,'edit'])->name('email.edit');
+        Route::post('/email',[EmailSettingsController::class,'update'])->name('email.update');
+        Route::post('/email/test',[EmailSettingsController::class,'test'])->name('email.test');
+    });
     Route::middleware('doctor')->prefix('medecin')->name('doctor.')->group(function(){Route::get('/',[DoctorController::class,'dashboard'])->name('dashboard'); Route::patch('/profil',[DoctorController::class,'updateProfile'])->name('profile.update'); Route::patch('/rendez-vous/{appointment}/statut',[AppointmentController::class,'updateStatus'])->name('appointments.status');});
     Route::middleware('patient')->prefix('patient')->name('patient.')->group(function(){
         Route::get('/',[PatientController::class,'dashboard'])->name('dashboard');
